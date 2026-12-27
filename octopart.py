@@ -6,7 +6,7 @@
 """Octopart as a PartCAD store and catalogue, through the Nexar API (the "Octopart API").
 
 One script serves both of the package's plugins: the store provider 'octopart'
-(PartCAD asks it 'avail' and 'quote') and the repository 'octopart_repo' behind
+(PartCAD asks it 'avail', 'quote' and 'open') and the repository 'octopart_repo' behind
 //pub/svc/commerce/octopart/products (PartCAD asks it 'get'). What the two
 answer is distributor.py's; what this says is how Nexar is asked.
 
@@ -133,6 +133,7 @@ class Octopart(d.Distributor):
     STORE = "octopart"
     CATALOGUE = "octopart_repo"
     CAD_SOURCE = "Octopart's CAD partner, in its KiCad library"
+    SEARCH = WEB + "/search?q="
     CREDENTIALS = {"client_id": "NEXAR_CLIENT_ID", "client_secret": "NEXAR_CLIENT_SECRET"}
     LOGIN_INSTRUCTIONS = (
         "Octopart's API is Nexar's, and takes the Client ID and Client Secret of an app of your own. Sign in at "
@@ -340,6 +341,12 @@ class Octopart(d.Distributor):
                 )
         return offers
 
+    def page_of(self, vendor, sku):
+        if self.is_own(vendor) and SEPARATOR in sku:
+            # '<MPN>~<manufacturer>' is this plugin's name for a part, and nothing Octopart's site would find.
+            sku = d.sku_of(sku.rpartition(SEPARATOR)[0])
+        return super().page_of(vendor, sku)
+
     # -- logging in --
 
     def whoami(self, credentials):
@@ -408,5 +415,5 @@ class Octopart(d.Distributor):
 
 
 # Last, so that everything above is defined when PartCAD runs this.
-if __name__ in ("get", "login", "avail", "quote", "caps", "order"):
+if __name__ in ("get", "login", "avail", "quote", "caps", "order", "open"):
     output = d.run(Octopart, __name__, globals().get("request") or {}, globals().get("partcad_login"))

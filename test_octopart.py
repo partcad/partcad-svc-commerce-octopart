@@ -234,6 +234,25 @@ def test_a_graphql_error_is_said_and_not_kept(octopart, capsys):
     assert list(made.get("search/part?q=bav99")) == ["BAV99~nexperia"]
 
 
+def _opened(**item):
+    """What the script answers 'open' with, run the way PartCAD runs it, with nobody logged in."""
+    request = dict(item, parameters={})
+    return runpy.run_path(os.path.join(_HERE, "octopart.py"), {"request": request}, run_name="open")["output"]
+
+
+def test_open_is_octoparts_own_search():
+    assert _opened() == {"url": "https://octopart.com"}
+    assert _opened(vendor="Nexperia", sku="BAV99") == {
+        "url": "https://octopart.com/search?q=BAV99",
+        "message": "Octopart's search for BAV99",
+    }
+    # What this plugin calls a part is not what Octopart's site does.
+    assert _opened(vendor="octopart", sku="LT1013CN8%23PBF~analog-devices") == {
+        "url": "https://octopart.com/search?q=LT1013CN8%23PBF",
+        "message": "Octopart's search for LT1013CN8#PBF",
+    }
+
+
 def test_partcad_runs_it_and_reads_the_answer_from_output():
     result = runpy.run_path(
         os.path.join(_HERE, "octopart.py"), init_globals={"request": {"key": "meta", "parameters": {}}}, run_name="get"
