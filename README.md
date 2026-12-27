@@ -54,6 +54,15 @@ pc info //pub/svc/commerce/octopart/products:BAV99~nexperia
 pc supply quote //pub/svc/commerce/octopart/products:BAV99~nexperia#100
 ```
 
+```shell
+pc supply open -p //pub/svc/commerce/octopart:octopart //pub/svc/commerce/octopart/products:BAV99~nexperia
+```
+
+opens octopart.com's search for the part number, in the browser `pc login` uses. **Find in...** on
+a part in PartCAD's editor extension does the same. Without a part, octopart.com itself opens.
+This takes no API key, uses none of your app's parts, and needs a PartCAD that has
+`pc supply open`.
+
 ## How Nexar is asked
 
 | What PartCAD asks | Nexar |
@@ -83,7 +92,8 @@ it is taken as it is) and takes the cheapest, preferring what is in stock.
 Run end to end in PartCAD 0.9.22 - a search in a category, a part built from the STEP in its
 KiCad library, a quote - against servers standing in for Nexar's (the plugins' `api` and
 `identity` parameters point them there). Not yet against Nexar's own, for want of credentials:
-the tests answer it in the shapes of Nexar's schema, and the queries are validated against it.
+the tests answer it in the shapes of Nexar's schema, and the queries are validated against it. The
+address of octopart.com's search was not checked either: the site answers no script.
 
 ## Tests
 
