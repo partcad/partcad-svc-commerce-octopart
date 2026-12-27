@@ -60,7 +60,8 @@ pc supply open -p //pub/svc/commerce/octopart:octopart //pub/svc/commerce/octopa
 
 opens octopart.com's search for the part number, in the browser `pc login` uses. **Find in...** on
 a part in PartCAD's editor extension does the same. Without a part, octopart.com itself opens.
-This takes no API key, uses none of your app's parts, and needs a PartCAD newer than 0.10.152.
+This takes no API key, uses none of your app's parts, and needs a PartCAD that has
+`pc supply open`.
 
 ## How Nexar is asked
 
